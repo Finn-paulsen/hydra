@@ -174,12 +174,13 @@ class StorageManager {
     const logs = (await this.getItem(StorageKeys.AUDIT_LOG)) || [];
     
     logs.push({
-      id: Date.now(),
+      id: details.id || Date.now(),
+      ts: details.timestamp || new Date().toISOString(),
       action,
-      details,
-      timestamp: new Date().toISOString(),
-      user: await this.getCurrentUser(),
-      severity: details.severity || 'info'
+      info: details.description || '',
+      user: details.userId || await this.getCurrentUser(),
+      severity: details.severity || 'info',
+      details
     });
 
     // Behalte letzte 5000 Einträge

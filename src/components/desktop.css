@@ -942,3 +942,8 @@
   flex-direction: column;
   gap: 16px;
 }
+
+/* Post und Ereignisprotokoll brauchen eine feste Größe */
+.window-mail { width: min(760px, 80vw); }
+.window-mail .mail-client { height: min(460px, 65vh); border-radius: 0; }
+.window-auditlog { width: min(860px, 85vw); height: min(560px, 70vh); }

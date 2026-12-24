@@ -44,7 +44,7 @@ export default function AuditLogBrowser() {
     try {
       const allLogs = await auditLogger.getAuditLogs();
       const stats = await auditLogger.getAuditStats();
-      setLogs(allLogs);
+      setLogs([...allLogs].reverse());
       setStats(stats);
     } catch (e) {
       console.error('Fehler beim Laden der Logs:', e);
@@ -289,7 +289,7 @@ export default function AuditLogBrowser() {
                     </span>
                   </td>
                   <td className="log-info">
-                    <span title={log.info ?? ''}>{(log.info || '').substring(0, 50)}...</span>
+                    <span title={log.info ?? ''}>{(log.info || '').length > 50 ? `${log.info!.substring(0, 50)}…` : log.info}</span>
                   </td>
                   <td className="log-action-cell">
                     <button className="detail-btn">◀</button>

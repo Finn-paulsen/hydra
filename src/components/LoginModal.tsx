@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { v4 as uuidv4 } from 'uuid'
 import { format } from 'date-fns'
-import localforage from 'localforage'
+import { auditLogger, AuditEventTypes, AuditSeverity } from '../services/AuditLogger'
 import { useUserProfile } from '../hooks/useUserProfile'
 import './LoginModal.css'
 
@@ -469,14 +469,6 @@ export default function LoginModal({ onSuccess }: LoginModalProps) {
 
   function simulateDelay(ms: number): Promise<void> { return new Promise(r => setTimeout(r, ms)) }
 
-  async function writeAudit(entry: Record<string, string>) {
-    try {
-      const key = 'audit_log_v1'
-      const cur = (await localforage.getItem<Record<string, string>[]>(key)) || []
-      cur.push(entry); await localforage.setItem(key, cur)
-    } catch (e) {}
-  }
-
   // ─── Alarm starten ────────────────────────────────────────────────────────────
   function startAlarm() {
     setAlarmPhase(1)
@@ -571,7 +563,7 @@ export default function LoginModal({ onSuccess }: LoginModalProps) {
         loginTime: ts,
         isLoggedIn: true
       }))
-      await writeAudit({ ts, user, action: 'login', result: 'success', info: navigator.userAgent })
+      await auditLogger.logLogin(user)
       await simulateDelay(900)
       setMessage('')
       setBusy(false)
@@ -581,7 +573,11 @@ export default function LoginModal({ onSuccess }: LoginModalProps) {
       const newFail = failCount + 1
       setFailCount(newFail)
       playErrorBeep()
-      await writeAudit({ ts, user: user || '(leer)', action: 'login', result: 'failure', info: navigator.userAgent })
+      await auditLogger.log(AuditEventTypes.USER_AUTH_FAILED, {
+        severity: AuditSeverity.HIGH,
+        userId: user || '(leer)',
+        description: `Anmeldung fehlgeschlagen, Versuch ${newFail} von 3`
+      })
       if (newFail >= 3) {
         setLockdown(true)
         setMessage('')
