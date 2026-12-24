@@ -1,14 +1,16 @@
 import React, { useState, lazy, Suspense, type FormEvent } from 'react';
 import './DeepDesktop.css';
-import TerminalIcon from '@mui/icons-material/Terminal';
-import FolderIcon from '@mui/icons-material/Folder';
-import StorageIcon from '@mui/icons-material/Storage';
-import PersonIcon from '@mui/icons-material/Person';
-import SupportAgentIcon from '@mui/icons-material/SupportAgent';
-import AssessmentIcon from '@mui/icons-material/Assessment';
-import LanIcon from '@mui/icons-material/Lan';
-import VideocamIcon from '@mui/icons-material/Videocam';
-import HubIcon from '@mui/icons-material/Hub';
+import {
+  Terminal as TerminalIcon,
+  Folder as FolderIcon,
+  Storage as StorageIcon,
+  Person as PersonIcon,
+  SupportAgent as SupportAgentIcon,
+  Assessment as AssessmentIcon,
+  Lan as LanIcon,
+  Videocam as VideocamIcon,
+  Hub as HubIcon,
+} from '@mui/icons-material';
 import ReactorControl from './ReactorControl';
 import ExploitLab from './ExploitLab';
 import SatelliteAccess from './SatelliteAccess';
