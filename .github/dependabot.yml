@@ -6,12 +6,6 @@ updates:
     schedule:
       interval: "weekly"
 
-  # Python dependencies (falls Hydra Python-Module nutzt)
-  - package-ecosystem: "pip"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-
   # Keep GitHub Actions up to date
   - package-ecosystem: "github-actions"
     directory: "/"
