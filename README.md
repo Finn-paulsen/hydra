@@ -30,3 +30,9 @@ Erweiterungsvorschläge
 - Persistente Notizen / Kommentare (lokal oder via API)
 - Mehr Interaktionen im Netzwerk (Hover-Details, Filter)
 - Export/Print PDF im Retro-Stil
+
+## Lizenz
+
+Copyright (c) 2026 Finn Paulsen. All rights reserved.
+
+Die Nutzung, Vervielfältigung, Veränderung oder Weitergabe dieses Codes ist ohne meine ausdrückliche Erlaubnis nicht gestattet.
