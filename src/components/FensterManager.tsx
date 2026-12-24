@@ -531,10 +531,10 @@ function SearchWindow(_props: { onClose?: () => void }) {
           onChange={e => setSearchIn(e.target.value)}
           style={{ height: 21 }}
         >
-          <option value="C:\\">Lokaler Datenträger (C:)</option>
-          <option value="D:\\">Lokaler Datenträger (D:)</option>
-          <option value="C:\\GOV">C:\GOV (Behördendaten)</option>
-          <option value="C:\\WINDOWS">C:\WINDOWS (System)</option>
+          <option value={'C:\\'}>Lokaler Datenträger (C:)</option>
+          <option value={'D:\\'}>Lokaler Datenträger (D:)</option>
+          <option value={'C:\\GOV'}>C:\GOV (Behördendaten)</option>
+          <option value={'C:\\WINDOWS'}>C:\WINDOWS (System)</option>
         </select>
       </div>
       <div className="search-divider" />
