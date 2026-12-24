@@ -5,10 +5,13 @@ import ArchiveViewer from './ArchiveViewer'
 import FileEditor from './FileEditor'
 import DraggableWindow from './DraggableWindow'
 import UserManager from './UserManager'
+import { auditLogger, AuditEventTypes } from '../services/AuditLogger'
 import './desktop.css'
 import './retro95.css'
 
 const GovTerminal = lazy(() => import('./GovTerminal'))
+const MailClient = lazy(() => import('./MailClient'))
+const AuditLogBrowser = lazy(() => import('./AuditLogBrowser'))
 
 function makeId() { return Math.random().toString(36).slice(2, 9) }
 
@@ -159,7 +162,9 @@ const DESKTOP_ICONS = [
   { id: 'explorer',   label: 'Explorer',        icon: '🗂️',  type: 'explorer',   title: 'Windows Explorer',        adminOnly: false },
   { id: 'terminal',   label: 'Terminal',        icon: '💻',  type: 'terminal',   title: 'GOV-Terminal',            adminOnly: false },
   { id: 'archive',    label: 'Archiv',          icon: '🗄️',  type: 'archive',    title: 'Dokumenten-Archiv',       adminOnly: false },
+  { id: 'mail',       label: 'Post',            icon: '✉️',  type: 'mail',       title: 'Posteingang',             adminOnly: false },
   { id: 'usermgr',    label: 'Benutzer',        icon: '👥',  type: 'usermgr',    title: 'Benutzerverwaltung',      adminOnly: true  },
+  { id: 'auditlog',   label: 'Protokoll',       icon: '📋',  type: 'auditlog',   title: 'Ereignisprotokoll',       adminOnly: true  },
   { id: 'trash',      label: 'Papierkorb',      icon: '🗑️',  type: null,         title: null,                      adminOnly: false },
 ]
 
@@ -168,7 +173,9 @@ const START_PROGRAMS = [
   { label: 'Explorer',            icon: '🗂️',  type: 'explorer',    title: 'Windows Explorer',       adminOnly: false },
   { label: 'Dokumenten-Archiv',   icon: '🗄️',  type: 'archive',     title: 'Dokumenten-Archiv',      adminOnly: false },
   { label: 'GOV-Terminal',        icon: '💻',  type: 'terminal',    title: 'GOV-Terminal',           adminOnly: false },
+  { label: 'Post',                icon: '✉️',  type: 'mail',        title: 'Posteingang',            adminOnly: false },
   { label: 'Benutzerverwaltung',  icon: '👥',  type: 'usermgr',     title: 'Benutzerverwaltung',     adminOnly: true  },
+  { label: 'Ereignisprotokoll',   icon: '📋',  type: 'auditlog',    title: 'Ereignisprotokoll',      adminOnly: true  },
 ]
 
 // ─── Windows XP Explorer ──────────────────────────────────────────────────────
@@ -634,6 +641,7 @@ export default function FensterManager({ bootComplete, onLogout, onDeepAccess }:
 
   const openWindow = useCallback((opts: OpenWindowOptions) => {
     playClickSound()
+    void auditLogger.log(AuditEventTypes.DATA_VIEW, { description: `Fenster geöffnet: ${opts.title ?? opts.type}` })
     setZCounter(z => {
       const newZ = z + 1
       setWindows(ws => {
@@ -666,6 +674,8 @@ export default function FensterManager({ bootComplete, onLogout, onDeepAccess }:
     if (w.type === 'archive')     return <ArchiveViewer />
     if (w.type === 'terminal')    return <Suspense fallback={null}><GovTerminal onDeepAccess={onDeepAccess} /></Suspense>
     if (w.type === 'usermgr')     return <UserManager />
+    if (w.type === 'mail')        return <Suspense fallback={null}><div className="window-mail"><MailClient /></div></Suspense>
+    if (w.type === 'auditlog')    return <Suspense fallback={null}><div className="window-auditlog"><AuditLogBrowser /></div></Suspense>
     if (w.type === 'search')      return <SearchWindow onClose={() => closeWindow(w.id)} />
     return typeof w.content === 'function' ? w.content() : w.content
   }
@@ -682,7 +692,7 @@ export default function FensterManager({ bootComplete, onLogout, onDeepAccess }:
     setWindows(ws => ws.map(w => w.id === id ? { ...w, minimized: !w.minimized } : w))
   }
 
-  function handleLogoutClick()   { onLogout && onLogout() }
+  function handleLogoutClick()   { void auditLogger.logLogout(); onLogout && onLogout() }
   function handleRestart()  { setModal({ type: 'restart' }); setShowStart(false) }
   function handleShutdown() { setModal({ type: 'shutdown' }); setShowStart(false) }
   function confirmRestart() { setModal(null); window.location.reload() }

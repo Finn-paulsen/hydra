@@ -79,7 +79,7 @@ class AuditLogger {
       id: this._generateId(),
       timestamp: new Date().toISOString(),
       sessionId: this.sessionId,
-      userId: this.userId || 'SYSTEM',
+      userId: data.userId || this.userId || await storageManager.getCurrentUser(),
       eventType,
       severity: data.severity || AuditSeverity.LOW,
       source: data.source || 'web',
