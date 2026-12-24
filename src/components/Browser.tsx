@@ -3,7 +3,6 @@ import React, { useState, useRef } from 'react'
 interface BrowserHistoryEntry {
   id: string;
   url: string;
-  live?: boolean;
   ts: number;
   html: string;
 }
@@ -21,7 +20,6 @@ export default function Browser(){
   const [error, setError] = useState<string | null>(null)
   const [history, setHistory] = useState<BrowserHistoryEntry[]>([])
   const [pos, setPos] = useState<number>(-1)
-  const [live, setLive] = useState<boolean>(false)
   const iframeRef = useRef<HTMLDivElement | null>(null)
 
   function addHistory(entry: BrowserHistoryEntry){
@@ -36,27 +34,17 @@ export default function Browser(){
     const host = url.trim() || 'tomate3.com'
     setLoading(true)
     try{
-      if(live){
-        // call local proxy at :8787 (user must run scripts/proxy.mjs)
-        const proxy = `http://localhost:8787/fetch?url=${encodeURIComponent('https://'+host)}`
-        const res = await fetch(proxy)
-        if(!res.ok) throw new Error('Proxy error')
-        const data = await res.text()
-        setContent(data)
-        addHistory({id:safeId(),url:host,live:true,ts:Date.now(),html:data})
-      } else {
-        // load local curated page from /data/pages/<host>.html
-        const local = `/data/pages/${host}.html`
-        const r = await fetch(local)
-        if(!r.ok) throw new Error('Seite lokal nicht gefunden')
-        const text = await r.text()
-        setContent(text)
-        addHistory({id:safeId(),url:host,live:false,ts:Date.now(),html:text})
-      }
+      // load local curated page from /data/pages/<host>.html
+      const local = `/data/pages/${host}.html`
+      const r = await fetch(local)
+      if(!r.ok) throw new Error('Seite lokal nicht gefunden')
+      const text = await r.text()
+      setContent(text)
+      addHistory({id:safeId(),url:host,ts:Date.now(),html:text})
     }catch(e){
       const message = errorMessage(e);
       setError(message)
-      setContent(`<div class=\"card\"><h3>Fehler</h3><p>${message}</p><p>Wenn du Live‑Inhalte wünschst: lokal Proxy starten (siehe /scripts/proxy.mjs)</p></div>`)
+      setContent(`<div class=\"card\"><h3>Fehler</h3><p>${message}</p></div>`)
     }finally{setLoading(false)}
   }
 
@@ -120,7 +108,6 @@ export default function Browser(){
         <label htmlFor="browser-address">Adresse:
           <input id="browser-address" className="address" name="address" value={url} onChange={(e: React.ChangeEvent<HTMLInputElement>)=>setUrl(e.target.value)} onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>)=>{if(e.key==='Enter')load()}} />
         </label>
-        <label className="live-toggle"><input type="checkbox" checked={live} onChange={e=>setLive(e.target.checked)} /> Live (lokaler Proxy)</label>
         <button onClick={archiveCurrent}>Archiv+</button>
         <button onClick={showArchive}>Archiv anzeigen</button>
         <button onClick={downloadArchive}>Export</button>
